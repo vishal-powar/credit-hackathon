@@ -1,0 +1,107 @@
+[
+  {
+    "id": "msg_001",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Update on your HDFC Bank A/c XX4821",
+    "date": "2026-04-02",
+    "body": "Dear Customer, Rs. 485.00 has been debited from account XX4821 to VPA swiggy@icici on 02-04-26. Your UPI transaction reference number is 609218472910."
+  },
+  {
+    "id": "msg_002",
+    "sender": "alerts@icicibank.com",
+    "subject": "ICICI Bank Account XX1904 debited with INR 25,000.00",
+    "date": "2026-04-05",
+    "body": "Dear Customer, Your ICICI Bank Account XX1904 has been debited with INR 25,000.00 on 05-Apr-26 towards LIC OF INDIA PREMIUM PAYMENT via NetBanking. Info: POL88291044."
+  },
+  {
+    "id": "msg_003",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Money transferred from HDFC Bank A/c XX4821",
+    "date": "2026-04-07",
+    "body": "Dear Customer, Rs. 22,000.00 has been debited from A/c XX4821 via NEFT to Mr. Rajesh Kulkarni (A/c XX9912) on 07-04-26. Remarks: Monthly House Rent April 2026."
+  },
+  {
+    "id": "msg_004",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Salary Credit in your HDFC Bank A/c XX4821",
+    "date": "2026-04-30",
+    "body": "Dear Customer, Your A/c XX4821 is credited with INR 1,15,000.00 on 30-04-26 by NEFT from TECHVISTA SOLUTIONS PVT LTD. Info: SALARY APRIL 2026."
+  },
+  {
+    "id": "msg_005",
+    "sender": "alerts@icicibank.com",
+    "subject": "ICICI Bank Credit Card XX7712 Transaction Alert",
+    "date": "2026-05-03",
+    "body": "Dear Customer, INR 14,500.00 was spent on your ICICI Bank Credit Card XX7712 on 03-May-26 at STAR HEALTH AND ALLIED INS. Available Credit Limit: INR 1,85,500.00."
+  },
+  {
+    "id": "msg_006",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Update on your HDFC Bank A/c XX4821",
+    "date": "2026-05-08",
+    "body": "Dear Customer, Rs. 340.00 has been debited from account XX4821 to VPA uberindia@axisbank on 08-05-26. UPI Ref: 612849102938."
+  },
+  {
+    "id": "msg_007",
+    "sender": "alerts@icicibank.com",
+    "subject": "ICICI Bank Account XX1904 credited with INR 42,500.00",
+    "date": "2026-05-12",
+    "body": "Dear Customer, Your ICICI Bank Account XX1904 has been credited with INR 42,500.00 on 12-May-26 via NEFT from GLOBAL DIGITAL MEDIA INC. Info: FREELANCE UI CONSULTING INV-104."
+  },
+  {
+    "id": "msg_008",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Update on your HDFC Bank A/c XX4821",
+    "date": "2026-05-15",
+    "body": "Dear Customer, Rs. 1,650.00 has been debited from account XX4821 to VPA apollopharmacy@ybl on 15-05-26. UPI Ref: 613501928374."
+  },
+  {
+    "id": "msg_009",
+    "sender": "alerts@sbicard.com",
+    "subject": "SBI Card Transaction Alert - Rs. 2,199.00",
+    "date": "2026-05-19",
+    "body": "Dear Cardholder, Rs. 2,199.00 spent on your SBI Card ending 3309 at AWS CLOUD SERVICES on 19/05/2026. Remarks: Hosting and API charges."
+  },
+  {
+    "id": "msg_010",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Dividend Credit in HDFC Bank A/c XX4821",
+    "date": "2026-05-24",
+    "body": "Dear Customer, INR 4,800.00 has been credited to your A/c XX4821 on 24-05-26 via ACH-CR. Info: INFOSYS LTD FINAL DIVIDEND FY26."
+  },
+  {
+    "id": "msg_011",
+    "sender": "alerts@icicibank.com",
+    "subject": "ICICI Bank Account XX1904 debited with INR 15,000.00",
+    "date": "2026-06-05",
+    "body": "Dear Customer, Your ICICI Bank Account XX1904 has been debited with INR 15,000.00 on 05-Jun-26 towards PPF ACCOUNT TRANSFER XX9011 via Online Banking."
+  },
+  {
+    "id": "msg_012",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Update on your HDFC Bank A/c XX4821",
+    "date": "2026-06-11",
+    "body": "Dear Customer, Rs. 1,180.00 has been debited from account XX4821 to VPA bookmyshow@hdfcbank on 11-06-26. UPI Ref: 616293847561."
+  },
+  {
+    "id": "msg_013",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: BillPay transaction on HDFC Bank A/c XX4821",
+    "date": "2026-06-14",
+    "body": "Dear Customer, Rs. 1,415.00 has been debited from A/c XX4821 towards AIRTEL BROADBAND FIBER BILL on 14-06-26. Ref: BB9928172."
+  },
+  {
+    "id": "msg_014",
+    "sender": "alerts@icicibank.com",
+    "subject": "ICICI Bank Credit Card XX7712 Transaction Alert",
+    "date": "2026-06-18",
+    "body": "Dear Customer, INR 3,899.00 was spent on your ICICI Bank Credit Card XX7712 on 18-Jun-26 at MYNTRA DESIGNS PVT LTD."
+  },
+  {
+    "id": "msg_015",
+    "sender": "alerts@hdfcbank.net",
+    "subject": "Alert: Interest Credit in HDFC Bank A/c XX4821",
+    "date": "2026-06-30",
+    "body": "Dear Customer, INR 3,420.00 has been credited to your A/c XX4821 on 30-06-26. Info: SAVINGS BANK QUARTERLY INTEREST CREDIT."
+  }
+]
