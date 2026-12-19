@@ -5,10 +5,12 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import type { ParsedTransaction } from "@/lib/types";
 import {
   clearStoredTransactions,
+  ensureTransactionIds,
   getTransactionsStorageKey,
   loadStoredTransactions,
   mergeAndDedupeTransactions,
   saveStoredTransactions,
+  sortTransactionsNewestFirst,
   type StoredTransaction,
 } from "@/lib/transactions";
 import {
@@ -30,32 +32,79 @@ export default function HomePage() {
   const [activeTab, setActiveTab] = useState<DashboardTab>("expenses");
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
   const [loadingAction, setLoadingAction] = useState<string | null>(null);
+  const [cloudStatus, setCloudStatus] = useState<
+    "idle" | "syncing" | "synced" | "offline"
+  >("idle");
   const [statusToast, setStatusToast] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const storageKey = getTransactionsStorageKey(session?.user?.email);
+  const isAuthenticated = status === "authenticated";
   const hasExistingTransactions = transactions.length > 0;
   const effectiveImportMode: ImportMode = hasExistingTransactions
     ? importMode
     : "replace";
 
-  // Hydrate user-scoped transactions once NextAuth resolves session status.
+  // Hydrate user-scoped localStorage immediately, then sync with Firestore when authenticated.
   useEffect(() => {
     if (status === "loading") return;
     let cancelled = false;
 
-    Promise.resolve().then(() => {
+    async function hydrate() {
+      const localLoaded = loadStoredTransactions(storageKey);
       if (cancelled) return;
-      const loaded = loadStoredTransactions(storageKey);
-      setTransactions(loaded);
-      setImportMode(loaded.length > 0 ? "merge" : "replace");
+      setTransactions(localLoaded);
+      setImportMode(localLoaded.length > 0 ? "merge" : "replace");
       setHydratedKey(storageKey);
-    });
+
+      if (!isAuthenticated) {
+        setCloudStatus("idle");
+        return;
+      }
+
+      setCloudStatus("syncing");
+      try {
+        const res = await fetch("/api/transactions", { method: "GET" });
+        if (!res.ok) {
+          throw new Error("Firestore fetch failed");
+        }
+        const data = (await res.json()) as {
+          transactions?: ParsedTransaction[];
+        };
+        if (cancelled) return;
+
+        const remote = sortTransactionsNewestFirst(
+          ensureTransactionIds(
+            Array.isArray(data.transactions) ? data.transactions : []
+          )
+        );
+
+        if (remote.length > 0) {
+          setTransactions(remote);
+          setImportMode("merge");
+          saveStoredTransactions(storageKey, remote);
+        } else if (localLoaded.length > 0) {
+          // Seed Firestore with existing local cache for this user on first cloud sync.
+          void fetch("/api/transactions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ transactions: localLoaded }),
+          });
+        }
+        setCloudStatus("synced");
+      } catch {
+        if (!cancelled) {
+          setCloudStatus("offline");
+        }
+      }
+    }
+
+    void hydrate();
 
     return () => {
       cancelled = true;
     };
-  }, [status, storageKey]);
+  }, [status, isAuthenticated, storageKey]);
 
   // Persist updates to localStorage only after the current storageKey has hydrated.
   useEffect(() => {
@@ -72,8 +121,28 @@ export default function HomePage() {
     return () => window.clearTimeout(timer);
   }, [statusToast]);
 
+  function syncTransactionsToCloud(
+    txs: StoredTransaction[],
+    replace = false
+  ) {
+    if (!isAuthenticated) return;
+    setCloudStatus("syncing");
+    void fetch("/api/transactions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ transactions: txs, replace }),
+    })
+      .then((res) => {
+        setCloudStatus(res.ok ? "synced" : "offline");
+      })
+      .catch(() => {
+        setCloudStatus("offline");
+      });
+  }
+
   function applyImportedTransactions(incoming: ParsedTransaction[]) {
-    const base = effectiveImportMode === "merge" ? transactions : [];
+    const isReplace = effectiveImportMode === "replace";
+    const base = isReplace ? [] : transactions;
     const { merged, addedCount, skippedCount } = mergeAndDedupeTransactions(
       base,
       incoming
@@ -82,6 +151,7 @@ export default function HomePage() {
     if (merged.length > 0) {
       setImportMode("merge");
     }
+    syncTransactionsToCloud(merged, isReplace);
     setStatusToast(
       `Added ${addedCount} new transaction${addedCount === 1 ? "" : "s"}, skipped ${skippedCount} duplicate${skippedCount === 1 ? "" : "s"}`
     );
@@ -173,9 +243,13 @@ export default function HomePage() {
     id: string,
     patch: Partial<Pick<StoredTransaction, "personal_category" | "itr_tag">>
   ) {
+    const existing = transactions.find((tx) => tx.id === id);
+    if (!existing) return;
+    const updatedRow: StoredTransaction = { ...existing, ...patch };
     setTransactions((prev) =>
-      prev.map((tx) => (tx.id === id ? { ...tx, ...patch } : tx))
+      prev.map((tx) => (tx.id === id ? updatedRow : tx))
     );
+    syncTransactionsToCloud([updatedRow], false);
   }
 
   function handleDeleteTransaction(id: string) {
@@ -186,6 +260,14 @@ export default function HomePage() {
       }
       return next;
     });
+    if (isAuthenticated) {
+      setCloudStatus("syncing");
+      void fetch(`/api/transactions?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      })
+        .then((res) => setCloudStatus(res.ok ? "synced" : "offline"))
+        .catch(() => setCloudStatus("offline"));
+    }
   }
 
   function handleClearAllData() {
@@ -194,6 +276,12 @@ export default function HomePage() {
     setImportMode("replace");
     setError(null);
     setStatusToast("Cleared all saved transactions.");
+    if (isAuthenticated) {
+      setCloudStatus("syncing");
+      void fetch("/api/transactions", { method: "DELETE" })
+        .then((res) => setCloudStatus(res.ok ? "synced" : "offline"))
+        .catch(() => setCloudStatus("offline"));
+    }
   }
 
   function handleSignOut() {
@@ -201,6 +289,7 @@ export default function HomePage() {
     setError(null);
     setStatusToast(null);
     setHydratedKey(null);
+    setCloudStatus("idle");
     void signOut();
   }
 
@@ -243,8 +332,21 @@ export default function HomePage() {
             {status === "authenticated" ? (
               <>
                 <span className="hidden items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800 md:inline-flex dark:border-emerald-800/70 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                  {session.user?.email}
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      cloudStatus === "syncing"
+                        ? "animate-pulse bg-amber-500"
+                        : cloudStatus === "offline"
+                          ? "bg-slate-400"
+                          : "bg-emerald-500"
+                    }`}
+                  />
+                  <span>{session.user?.email}</span>
+                  {cloudStatus === "synced" && (
+                    <span className="ml-1 rounded bg-emerald-600/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300">
+                      Cloud Synced
+                    </span>
+                  )}
                 </span>
                 <button
                   type="button"
