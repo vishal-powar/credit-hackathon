@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env*
+node_modules/
+.next/
+out/
+build/
+npm-debug.log*
+.DS_Store
+*.tsbuildinfo
+testing-docs/
+plan.md
+handoff.md
