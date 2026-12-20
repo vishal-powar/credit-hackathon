@@ -8,6 +8,6 @@ build/
 npm-debug.log*
 .DS_Store
 *.tsbuildinfo
-testing-docs/
+testing-docs/*.pdf
 plan.md
 handoff.md
